@@ -5,6 +5,7 @@ import { AuthContext } from './authContext'
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [welcomeUser, setWelcomeUser] = useState(null)
 
   useEffect(() => {
     let mounted = true
@@ -16,9 +17,11 @@ export function AuthProvider({ children }) {
       }
     })
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession)
       setLoading(false)
+      if (event === 'SIGNED_IN') setWelcomeUser(nextSession?.user ?? null)
+      if (event === 'SIGNED_OUT') setWelcomeUser(null)
     })
 
     return () => {
@@ -44,6 +47,7 @@ export function AuthProvider({ children }) {
   }, [session])
 
   const signOut = () => supabase.auth.signOut()
+  const dismissWelcome = () => setWelcomeUser(null)
 
-  return <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, signOut }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ session, user: session?.user ?? null, loading, signOut, welcomeUser, dismissWelcome }}>{children}</AuthContext.Provider>
 }

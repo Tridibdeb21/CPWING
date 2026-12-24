@@ -172,8 +172,7 @@ const Navbar = ({ theme, toggleTheme }) => {
       <div className="container">
         <div className="site-nav-inner">
           <Link to="/" className="site-brand">
-            <img src="/cp-wing-logo.png" alt="CP Wing Logo" />
-            <span className="text-gradient brand-text">ZeroCP</span>
+            <img src="/cpwing-logo.png" alt="CPWING" />
           </Link>
 
           <div className="desktop-nav">
@@ -463,6 +462,33 @@ const Navbar = ({ theme, toggleTheme }) => {
   )
 }
 
+const WelcomePopup = () => {
+  const { welcomeUser, dismissWelcome } = useAuth()
+
+  if (!welcomeUser) return null
+
+  const fullName = welcomeUser.user_metadata?.full_name
+  const firstName = typeof fullName === 'string' ? fullName.trim().split(/\s+/)[0] : ''
+
+  return (
+    <motion.div
+      className="welcome-popup"
+      role="status"
+      initial={{ opacity: 0, y: 16, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 8, scale: 0.98 }}
+      transition={{ duration: 0.22, ease: 'easeOut' }}
+    >
+      <button className="welcome-popup-close" type="button" onClick={dismissWelcome} aria-label="Dismiss welcome message">
+        <X size={16} />
+      </button>
+      <span className="welcome-popup-eyebrow">WELCOME TO CPWING</span>
+      <h2>{firstName ? `Welcome, ${firstName}!` : 'Welcome back!'}</h2>
+      <p>Great to have you here. Ready to solve something new?</p>
+    </motion.div>
+  )
+}
+
 const ScrollToTop = () => {
   const { pathname } = useLocation()
 
@@ -503,6 +529,7 @@ function App() {
       <Router>
         <ScrollToTop />
         <ClickSparkles />
+        <WelcomePopup />
         <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
           <Navbar theme={theme} toggleTheme={toggleTheme} />
           <main style={{ flex: 1 }}>
