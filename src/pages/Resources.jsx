@@ -1,29 +1,31 @@
-import React from 'react';
+import React, { useState } from 'react';
+// eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
-import { ExternalLink, Book, Globe, Code, Layers, FileText, PlayCircle, GitFork, MonitorPlay } from 'lucide-react';
+import { ExternalLink, Book, Globe, Code, Layers, FileText, PlayCircle, GitFork, MonitorPlay, Library } from 'lucide-react';
+import { PageShell, SpotlightCard } from '../components/DesignUI';
 
 const resources = [
   {
     title: "CP-Algorithms",
     description: "The gold standard for learning competitive programming algorithms with detailed theory and code examples.",
     url: "https://cp-algorithms.com/",
-    icon: <Globe size={28} />,
-    color: "var(--accent-blue)",
+    icon: <Globe size={24} />,
+    color: "#06b6d4",
     tag: "Website"
   },
   {
     title: "USACO Guide",
     description: "A highly structured, curriculum-based learning platform that focuses on problem-solving quality and progression.",
     url: "https://usaco.guide/",
-    icon: <Book size={28} />,
-    color: "var(--accent-purple)",
+    icon: <Book size={24} />,
+    color: "#818cf8",
     tag: "Website"
   },
   {
     title: "CS Academy",
     description: "Features a great algorithm library, online contests, and excellent visualization tools for graphs and trees.",
     url: "https://csacademy.com/",
-    icon: <Layers size={28} />,
+    icon: <Layers size={24} />,
     color: "#10b981",
     tag: "Website"
   },
@@ -31,7 +33,7 @@ const resources = [
     title: "Programiz",
     description: "The best place for beginners to master C and C++ syntax through simple, step-by-step tutorials.",
     url: "https://www.programiz.com/cpp-programming",
-    icon: <Code size={28} />,
+    icon: <Code size={24} />,
     color: "#6366f1",
     tag: "Website"
   },
@@ -39,7 +41,7 @@ const resources = [
     title: "GeeksforGeeks",
     description: "A colossal library covering almost every coding problem, data structure, and technical concept imaginable.",
     url: "https://www.geeksforgeeks.org/competitive-programming-a-complete-guide/",
-    icon: <FileText size={28} />,
+    icon: <FileText size={24} />,
     color: "#22c55e",
     tag: "Website"
   },
@@ -47,7 +49,7 @@ const resources = [
     title: "TLE Eliminators CP Sheet",
     description: "A handpicked Codeforces problem sheet curated to build rating and problem-solving depth in a structured order.",
     url: "https://www.tle-eliminators.com/cp-sheet",
-    icon: <Book size={28} />,
+    icon: <Book size={24} />,
     color: "#ef4444",
     tag: "Handpicked Sheet"
   },
@@ -55,7 +57,7 @@ const resources = [
     title: "A Code Daily",
     description: "A focused practice platform with curated daily-style problems to keep your CP preparation consistent.",
     url: "https://acodedaily.com/",
-    icon: <Code size={28} />,
+    icon: <Code size={24} />,
     color: "#06b6d4",
     tag: "Practice Site"
   },
@@ -63,7 +65,7 @@ const resources = [
     title: "CF Tracker — All Contest Tracking",
     description: "Track upcoming and ongoing Codeforces contests in one place with a clean, contest-first view.",
     url: "https://cftracker.netlify.app/contests",
-    icon: <MonitorPlay size={28} />,
+    icon: <MonitorPlay size={24} />,
     color: "#f59e0b",
     tag: "Contest Tracker"
   }
@@ -74,8 +76,8 @@ const videoTutorials = [
     title: "C++ Full Course for Beginners",
     description: "A complete, beginner-friendly playlist for learning C++ from scratch — the essential language for competitive programming. Covers syntax, OOP, STL, and more.",
     url: "https://www.youtube.com/watch?v=0T4mPpbNs_8&list=PLgH5QX0i9K3q0ZKeXtF--CZ0PdH1sSbYL",
-    icon: <PlayCircle size={28} />,
-    color: "#EF4444",
+    icon: <PlayCircle size={24} />,
+    color: "#ef4444",
     tag: "Learn C++",
     label: "YouTube Playlist"
   },
@@ -83,7 +85,7 @@ const videoTutorials = [
     title: "DSA Full Course",
     description: "Master Data Structures & Algorithms step by step with this in-depth playlist. Perfect for building the problem-solving foundation needed in contests.",
     url: "https://www.youtube.com/watch?v=0bHoB32fuj0&list=PLgUwDviBIf0oF6QL8m22w1hIDC1vJ_BHz",
-    icon: <MonitorPlay size={28} />,
+    icon: <MonitorPlay size={24} />,
     color: "#f59e0b",
     tag: "Learn DSA",
     label: "YouTube Playlist"
@@ -92,8 +94,8 @@ const videoTutorials = [
     title: "Contest Editorials & Post-Contest Discussion",
     description: "Watch contest editorials and post-contest discussions to understand official approaches, alternative ideas, and practical problem-solving patterns.",
     url: "https://www.youtube.com/@TLE_Eliminators",
-    icon: <PlayCircle size={28} />,
-    color: "#FF9072",
+    icon: <PlayCircle size={24} />,
+    color: "#fb7185",
     tag: "Editorials",
     label: "YouTube Channel"
   }
@@ -104,169 +106,223 @@ const codeResources = [
     title: "Competitive Programmer's Code Library",
     description: "A comprehensive code template library by Shahjalal Shohag — one of Bangladesh's top competitive programmers. Contains ready-to-use implementations of almost every algorithm you'll ever need in a contest.",
     url: "https://github.com/ShahjalalShohag/code-library",
-    icon: <GitFork size={28} />,
-    color: "#c0c0c0",
+    icon: <GitFork size={24} />,
+    color: "#94a3b8",
     tag: "Code Templates",
     label: "GitHub Repository"
   }
 ];
 
 const Resources = () => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: { y: 0, opacity: 1 }
-  };
+  const [tab, setTab] = useState('all');
 
   const ResourceCard = ({ res, btnLabel = "Visit Website" }) => (
     <motion.div
-      variants={itemVariants}
-      className="glass-panel"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        height: '100%',
-        transition: 'transform 0.3s ease, border-color 0.3s ease'
-      }}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      style={{ height: '100%' }}
     >
-      <div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-          <div style={{
-            width: '60px',
-            height: '60px',
-            borderRadius: '16px',
-            background: `${res.color}20`,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: res.color
-          }}>
+      <SpotlightCard className="res-card" style={{ '--rc': res.color }}>
+        <div className="res-card-top">
+          <div className="res-icon-well" style={{ color: res.color, background: `${res.color}1c`, borderColor: `${res.color}38` }}>
             {res.icon}
           </div>
           {res.tag && (
-            <span style={{
-              fontSize: '0.75rem',
-              fontWeight: '700',
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              color: res.color,
-              background: `${res.color}15`,
-              border: `1px solid ${res.color}30`,
-              padding: '0.3rem 0.75rem',
-              borderRadius: '999px'
-            }}>
+            <span className="res-tag" style={{ color: res.color, background: `${res.color}16`, borderColor: `${res.color}38` }}>
               {res.tag}
             </span>
           )}
         </div>
-        <h3 style={{ fontSize: '1.5rem', marginBottom: '0.75rem', color: 'var(--text-primary)' }}>{res.title}</h3>
-        {res.label && (
-          <p style={{ fontSize: '0.8rem', fontWeight: '600', color: res.color, marginBottom: '0.75rem', opacity: 0.9 }}>
-            📌 {res.label}
-          </p>
-        )}
-        <p style={{ color: 'var(--text-secondary)', lineHeight: '1.7', marginBottom: '2rem' }}>
-          {res.description}
-        </p>
-      </div>
 
-      <a
-        href={res.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="btn-secondary"
-        style={{ padding: '0.875rem', width: '100%', justifyContent: 'center', gap: '0.75rem', display: 'flex', alignItems: 'center' }}
-        onMouseOver={(e) => {
-          e.currentTarget.style.borderColor = res.color;
-          e.currentTarget.style.color = res.color;
-        }}
-        onMouseOut={(e) => {
-          e.currentTarget.style.borderColor = 'var(--glass-border)';
-          e.currentTarget.style.color = 'var(--text-primary)';
-        }}
-      >
-        {btnLabel} <ExternalLink size={16} />
-      </a>
+        <h3 className="res-title">{res.title}</h3>
+        {res.label && <p className="res-label" style={{ color: res.color }}>📌 {res.label}</p>}
+        <p className="res-desc">{res.description}</p>
+
+        <a href={res.url} target="_blank" rel="noopener noreferrer" className="res-btn">
+          {btnLabel} <ExternalLink size={15} />
+        </a>
+      </SpotlightCard>
     </motion.div>
   );
 
+  const tabs = [
+    { id: 'all', label: 'All' },
+    { id: 'videos', label: 'Video Tutorials' },
+    { id: 'code', label: 'Code Templates' },
+    { id: 'websites', label: 'Websites & Platforms' }
+  ];
+
   return (
-    <div className="container animate-fade-in" style={{ paddingTop: '4rem', paddingBottom: '6rem' }}>
+    <PageShell accent="cyan">
+      <div className="container animate-fade-in res-page">
+        <div className="editorial-hero">
+          <span className="eyebrow"><Library size={14} /> Curated Vault</span>
+          <h1>
+            <span className="font-serif-accent text-gradient">Resources</span>
+          </h1>
+          <p>
+            We've curated the best platforms, video tutorials, and code templates to accelerate your competitive programming journey.
+          </p>
 
-      {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: '5rem' }}>
-        <h1 style={{ fontSize: 'clamp(2rem, 8vw, 3.5rem)', marginBottom: '1rem' }}><span className="text-gradient">Resources</span></h1>
-        <p style={{ fontSize: 'clamp(1rem, 3.4vw, 1.125rem)', color: 'var(--text-secondary)', maxWidth: '700px', margin: '0 auto' }}>
-          We've curated the best platforms, video tutorials, and code templates to accelerate your competitive programming journey.
-        </p>
-      </div>
-
-      {/* Section: Video Tutorials */}
-      <div style={{ marginBottom: '4rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-          <div style={{ width: '4px', height: '36px', background: '#EF4444', borderRadius: '4px' }} />
-          <h2 style={{ fontSize: 'clamp(1.35rem, 5.8vw, 2rem)', color: 'var(--text-primary)', margin: 0 }}>
-            🎥 Video Tutorials
-          </h2>
+          <div className="res-tabs">
+            {tabs.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`res-tab-btn ${tab === item.id ? 'is-active' : ''}`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '2rem' }}
-        >
-          {videoTutorials.map((res, idx) => (
-            <ResourceCard key={idx} res={res} btnLabel="Watch Now" />
-          ))}
-        </motion.div>
+
+        {(tab === 'all' || tab === 'videos') && (
+          <section className="res-section">
+            <div className="res-sec-head">
+              <span className="res-bar" style={{ background: '#ef4444' }} />
+              <h2>🎥 Video Tutorials</h2>
+              <span className="res-count">{videoTutorials.length}</span>
+            </div>
+            <div className="res-grid">
+              {videoTutorials.map((res, idx) => <ResourceCard key={idx} res={res} btnLabel="Watch Now" />)}
+            </div>
+          </section>
+        )}
+
+        {(tab === 'all' || tab === 'code') && (
+          <section className="res-section">
+            <div className="res-sec-head">
+              <span className="res-bar" style={{ background: '#94a3b8' }} />
+              <h2>📦 Code Templates</h2>
+              <span className="res-count">{codeResources.length}</span>
+            </div>
+            <div className="res-grid">
+              {codeResources.map((res, idx) => <ResourceCard key={idx} res={res} btnLabel="Open on GitHub" />)}
+            </div>
+          </section>
+        )}
+
+        {(tab === 'all' || tab === 'websites') && (
+          <section className="res-section">
+            <div className="res-sec-head">
+              <span className="res-bar" style={{ background: 'var(--accent-primary)' }} />
+              <h2>🌐 Websites & Platforms</h2>
+              <span className="res-count">{resources.length}</span>
+            </div>
+            <div className="res-grid">
+              {resources.map((res, idx) => <ResourceCard key={idx} res={res} btnLabel="Visit Website" />)}
+            </div>
+          </section>
+        )}
       </div>
 
-      {/* Section: Code Templates */}
-      <div style={{ marginBottom: '4rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-          <div style={{ width: '4px', height: '36px', background: '#c0c0c0', borderRadius: '4px' }} />
-          <h2 style={{ fontSize: 'clamp(1.35rem, 5.8vw, 2rem)', color: 'var(--text-primary)', margin: 0 }}>
-            📦 Code Templates
-          </h2>
-        </div>
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '2rem' }}
-        >
-          {codeResources.map((res, idx) => (
-            <ResourceCard key={idx} res={res} btnLabel="Open on GitHub" />
-          ))}
-        </motion.div>
-      </div>
-
-      {/* Section: Websites & Platforms */}
-      <div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-          <div style={{ width: '4px', height: '36px', background: 'var(--accent-blue)', borderRadius: '4px' }} />
-          <h2 style={{ fontSize: 'clamp(1.35rem, 5.8vw, 2rem)', color: 'var(--text-primary)', margin: 0 }}>
-            🌐 Websites & Platforms
-          </h2>
-        </div>
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '2rem' }}
-        >
-          {resources.map((res, idx) => (
-            <ResourceCard key={idx} res={res} btnLabel="Visit Website" />
-          ))}
-        </motion.div>
-      </div>
-
-    </div>
+      <style>{`
+        .res-page { padding-top: 3.5rem; padding-bottom: 6rem; }
+        .res-tabs {
+          display: inline-flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 0.45rem;
+          margin-top: 2rem;
+          padding: 0.4rem;
+          border-radius: 999px;
+          background: var(--surface-card);
+          border: 1px solid var(--glass-border);
+        }
+        .res-tab-btn {
+          padding: 0.5rem 1.05rem;
+          border-radius: 999px;
+          border: 0;
+          background: transparent;
+          color: var(--text-secondary);
+          font-family: var(--font-body);
+          font-size: 0.88rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+        .res-tab-btn:hover { color: var(--text-primary); }
+        .res-tab-btn.is-active {
+          background: var(--accent-gradient);
+          color: #ffffff;
+          box-shadow: 0 8px 18px -8px rgba(var(--accent-rgb), 0.7);
+        }
+        .res-section { margin-bottom: 3.75rem; }
+        .res-sec-head {
+          display: flex;
+          align-items: center;
+          gap: 0.85rem;
+          margin-bottom: 1.5rem;
+        }
+        .res-bar { width: 5px; height: 28px; border-radius: 999px; }
+        .res-sec-head h2 { margin: 0; font-size: clamp(1.35rem, 3.6vw, 1.85rem); }
+        .res-count {
+          font-family: var(--font-mono);
+          font-size: 0.74rem;
+          font-weight: 700;
+          color: var(--text-muted);
+          background: var(--surface-subtle);
+          border: 1px solid var(--glass-border);
+          padding: 0.2rem 0.6rem;
+          border-radius: 999px;
+        }
+        .res-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+          gap: 1.35rem;
+        }
+        .res-card {
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+          padding: 1.7rem;
+          border-radius: 24px;
+        }
+        .res-card:hover { transform: translateY(-5px); border-color: var(--rc); }
+        .res-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; gap: 0.5rem; }
+        .res-icon-well {
+          width: 52px;
+          height: 52px;
+          border-radius: 15px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid transparent;
+        }
+        .res-tag {
+          font-family: var(--font-mono);
+          font-size: 0.68rem;
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          padding: 0.28rem 0.7rem;
+          border-radius: 999px;
+          border: 1px solid transparent;
+        }
+        .res-title { font-size: 1.35rem; margin-bottom: 0.45rem; color: var(--text-primary); }
+        .res-label { font-family: var(--font-mono); font-size: 0.76rem; font-weight: 600; margin-bottom: 0.65rem; }
+        .res-desc { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.66; flex: 1; margin-bottom: 1.4rem; }
+        .res-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.55rem;
+          width: 100%;
+          padding: 0.78rem 1rem;
+          border-radius: 999px;
+          border: 1px solid var(--glass-border-strong);
+          background: var(--surface-subtle);
+          color: var(--text-primary);
+          font-weight: 600;
+          font-size: 0.9rem;
+          transition: all 0.22s ease;
+        }
+        .res-card:hover .res-btn { background: var(--rc); border-color: var(--rc); color: #ffffff; }
+      `}</style>
+    </PageShell>
   );
 };
 

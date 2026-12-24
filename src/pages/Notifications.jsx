@@ -1,9 +1,10 @@
 import { createElement, useEffect, useState } from 'react'
-import { Bell, CalendarDays, CheckCircle2, MessageSquare, Trophy } from 'lucide-react'
+import { ArrowLeft, Bell, CalendarDays, CheckCircle2, MessageSquare, Trophy } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { supabase } from '../lib/supabase'
 import { markMessagesRead } from '../utils/notificationReadState'
+import { PageShell, SpotlightCard } from '../components/DesignUI'
 
 const Notifications = () => {
   const { user } = useAuth()
@@ -33,7 +34,41 @@ const Notifications = () => {
     loadNotifications()
   }, [user.id])
 
-  return <div className="container notifications-page animate-fade-in"><div className="history-heading"><div><p className="eyebrow">STAY IN THE LOOP</p><h1>Notifications</h1><p className="dashboard-subtitle">Contest announcements, rating updates, and messages from CPWING.</p></div><Bell className="history-icon" size={54} /></div><Link className="history-back" to="/dashboard">Back to dashboard</Link>{loading ? <div className="auth-loading">Loading notifications...</div> : error ? <div className="dashboard-empty-state">{error}</div> : notifications.length === 0 ? <div className="dashboard-empty-state"><strong>You are all caught up</strong><span>New updates will appear here.</span></div> : <div className="notification-list">{notifications.map((notification) => <Link className={`glass-panel notification-item notification-${notification.type}`} to={notification.link} key={notification.id}><span className="notification-icon">{createElement(notification.icon, { size: 19 })}</span><span className="notification-content"><strong>{notification.title}</strong><span>{notification.detail}</span><time>{new Date(notification.date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</time></span></Link>)}</div>}</div>
+  return (
+    <PageShell accent="cyan">
+      <div className="container notifications-page animate-fade-in">
+        <div className="history-heading">
+          <div>
+            <p className="eyebrow"><Bell size={14} /> STAY IN THE LOOP</p>
+            <h1><span className="font-serif-accent text-gradient">Notifications</span></h1>
+            <p className="dashboard-subtitle">Contest announcements, rating updates, and messages from CPWING.</p>
+          </div>
+          <Bell className="history-icon" size={54} />
+        </div>
+        <Link className="history-back" to="/dashboard"><ArrowLeft size={16} /> Back to dashboard</Link>
+        {loading ? (
+          <div className="auth-loading">Loading notifications...</div>
+        ) : error ? (
+          <div className="dashboard-empty-state">{error}</div>
+        ) : notifications.length === 0 ? (
+          <div className="dashboard-empty-state"><strong>You are all caught up</strong><span>New updates will appear here.</span></div>
+        ) : (
+          <div className="notification-list">
+            {notifications.map((notification) => (
+              <SpotlightCard as={Link} className={`notification-item notification-${notification.type}`} to={notification.link} key={notification.id}>
+                <span className="notification-icon">{createElement(notification.icon, { size: 19 })}</span>
+                <span className="notification-content">
+                  <strong>{notification.title}</strong>
+                  <span>{notification.detail}</span>
+                  <time>{new Date(notification.date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</time>
+                </span>
+              </SpotlightCard>
+            ))}
+          </div>
+        )}
+      </div>
+    </PageShell>
+  )
 }
 
 export default Notifications

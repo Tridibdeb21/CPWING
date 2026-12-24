@@ -4,6 +4,7 @@ import { Calculator, CheckCircle2, Download, Pencil, Trash2, Upload } from 'luci
 import { useAuth } from '../context/useAuth'
 import { supabase } from '../lib/supabase'
 import { calculateUniversityRatings } from '../utils/universityRating'
+import { PageShell, SpotlightCard } from '../components/DesignUI'
 
 const AdminContest = () => {
   const { user, loading } = useAuth()
@@ -160,49 +161,67 @@ const AdminContest = () => {
   if (!isAdmin) return <Navigate to="/dashboard" replace />
 
   return (
-    <div className="container dashboard-page animate-fade-in">
-      <p className="eyebrow">ADMIN CONTEST MANAGER</p>
-      <h1>Publish monthly standings</h1>
-      <p className="dashboard-subtitle">Create a future contest for registration first. Publish ratings after the contest ends.</p>
-      <section className="admin-layout">
-        <div className="glass-panel admin-form">
-          <label htmlFor="contest-name">Contest name</label>
-          <input id="contest-name" value={contest.name} onChange={(event) => setContest({ ...contest, name: event.target.value })} placeholder="September Monthly Contest" />
-          <label htmlFor="contest-date">Contest date</label>
-          <input id="contest-date" type="date" value={contest.date} onChange={(event) => setContest({ ...contest, date: event.target.value })} />
-          <label htmlFor="contest-time">Contest start time</label>
-          <input id="contest-time" type="time" value={contest.time} onChange={(event) => setContest({ ...contest, time: event.target.value })} />
-          <label htmlFor="contest-duration">Duration (minutes)</label>
-          <input id="contest-duration" type="number" min="1" value={contest.duration} onChange={(event) => setContest({ ...contest, duration: event.target.value })} />
-          <label htmlFor="contest-capacity">Registration capacity (optional)</label>
-          <input id="contest-capacity" type="number" min="1" value={contest.capacity} onChange={(event) => setContest({ ...contest, capacity: event.target.value })} placeholder="Unlimited" />
-          <label htmlFor="contest-rules">Contest-specific rules</label>
-          <textarea id="contest-rules" value={contest.rules} onChange={(event) => setContest({ ...contest, rules: event.target.value })} rows={3} placeholder="One rule per line" />
-          <label htmlFor="contest-status">Status</label>
-          <select id="contest-status" value={contest.status} onChange={(event) => setContest({ ...contest, status: event.target.value })}><option value="draft">Draft</option><option value="published">Published</option></select>
-          <label htmlFor="contest-month">Rating month</label>
-          <input id="contest-month" type="month" value={contest.month} onChange={(event) => setContest({ ...contest, month: event.target.value })} />
-          <div className="admin-contest-actions"><button className="btn-secondary" type="button" onClick={createContest} disabled={saving}>Create contest</button><button className="btn-secondary" type="button" onClick={editContest} disabled={saving || !selectedContestId}><Pencil size={16} /> Update selected</button><button className="btn-secondary" type="button" onClick={cancelContest} disabled={saving || !selectedContestId}><Trash2 size={16} /> Cancel selected</button></div>
-          <label htmlFor="existing-contest">Contest to rate</label>
-          <select id="existing-contest" value={selectedContestId} onChange={selectContest}>
-            <option value="">Select a created contest</option>
-            {availableContests.map((item) => <option key={item.id} value={item.id}>{item.name} ({new Date(item.contest_date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })})</option>)}
-          </select>
-          <label htmlFor="standings">Standings CSV</label>
-          <textarea id="standings" value={csv} onChange={(event) => setCsv(event.target.value)} rows={10} />
-          <p className="dashboard-muted">Format: student_id, rank, solved_count, penalty</p>
-          <button className="btn-primary" type="button" onClick={previewRatings}><Calculator size={18} /> Preview ratings</button>
-        </div>
-        <div className="glass-panel admin-preview">
-          <div className="dashboard-card-heading"><Upload size={22} /><h2>Rating preview</h2></div>
-          {preview.length === 0 ? <div className="dashboard-empty-state"><span>Preview changes before publishing.</span></div> : <div className="rating-history">{preview.map((row) => <div className="rating-row" key={row.id}><span>{row.full_name || row.studentId}</span><span>{row.oldRating} → <strong>{row.newRating}</strong></span><span className={row.ratingChange >= 0 ? 'rating-positive' : 'rating-negative'}>{row.ratingChange >= 0 ? '+' : ''}{row.ratingChange}</span></div>)}</div>}
-          {error && <p className="form-message form-error">{error}</p>}
-          {status && <p className="form-message form-success"><CheckCircle2 size={16} /> {status}</p>}
-          {preview.length > 0 && <button className="btn-secondary" type="button" onClick={exportPreview}><Download size={17} /> Export preview CSV</button>}
-          <button className="btn-primary" type="button" onClick={publishContest} disabled={saving || preview.length === 0}>{saving ? 'Publishing...' : 'Publish ratings'}</button>
-        </div>
-      </section>
-    </div>
+    <PageShell accent="amber">
+      <div className="container dashboard-page animate-fade-in">
+        <p className="eyebrow">ADMIN CONTEST MANAGER</p>
+        <h1>Publish monthly <span className="font-serif-accent text-gradient">standings</span></h1>
+        <p className="dashboard-subtitle">Create a future contest for registration first. Publish ratings after the contest ends.</p>
+        <section className="admin-layout">
+          <SpotlightCard className="admin-form">
+            <label htmlFor="contest-name">Contest name</label>
+            <input id="contest-name" value={contest.name} onChange={(event) => setContest({ ...contest, name: event.target.value })} placeholder="September Monthly Contest" />
+            <label htmlFor="contest-date">Contest date</label>
+            <input id="contest-date" type="date" value={contest.date} onChange={(event) => setContest({ ...contest, date: event.target.value })} />
+            <label htmlFor="contest-time">Contest start time</label>
+            <input id="contest-time" type="time" value={contest.time} onChange={(event) => setContest({ ...contest, time: event.target.value })} />
+            <label htmlFor="contest-duration">Duration (minutes)</label>
+            <input id="contest-duration" type="number" min="1" value={contest.duration} onChange={(event) => setContest({ ...contest, duration: event.target.value })} />
+            <label htmlFor="contest-capacity">Registration capacity (optional)</label>
+            <input id="contest-capacity" type="number" min="1" value={contest.capacity} onChange={(event) => setContest({ ...contest, capacity: event.target.value })} placeholder="Unlimited" />
+            <label htmlFor="contest-rules">Contest-specific rules</label>
+            <textarea id="contest-rules" value={contest.rules} onChange={(event) => setContest({ ...contest, rules: event.target.value })} rows={3} placeholder="One rule per line" />
+            <label htmlFor="contest-status">Status</label>
+            <select id="contest-status" value={contest.status} onChange={(event) => setContest({ ...contest, status: event.target.value })}><option value="draft">Draft</option><option value="published">Published</option></select>
+            <label htmlFor="contest-month">Rating month</label>
+            <input id="contest-month" type="month" value={contest.month} onChange={(event) => setContest({ ...contest, month: event.target.value })} />
+            <div className="admin-contest-actions">
+              <button className="btn-secondary" type="button" onClick={createContest} disabled={saving}>Create contest</button>
+              <button className="btn-secondary" type="button" onClick={editContest} disabled={saving || !selectedContestId}><Pencil size={16} /> Update selected</button>
+              <button className="btn-secondary" type="button" onClick={cancelContest} disabled={saving || !selectedContestId}><Trash2 size={16} /> Cancel selected</button>
+            </div>
+            <label htmlFor="existing-contest">Contest to rate</label>
+            <select id="existing-contest" value={selectedContestId} onChange={selectContest}>
+              <option value="">Select a created contest</option>
+              {availableContests.map((item) => <option key={item.id} value={item.id}>{item.name} ({new Date(item.contest_date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })})</option>)}
+            </select>
+            <label htmlFor="standings">Standings CSV</label>
+            <textarea id="standings" value={csv} onChange={(event) => setCsv(event.target.value)} rows={10} />
+            <p className="dashboard-muted">Format: student_id, rank, solved_count, penalty</p>
+            <button className="btn-primary" type="button" onClick={previewRatings}><Calculator size={18} /> Preview ratings</button>
+          </SpotlightCard>
+          <SpotlightCard className="admin-preview">
+            <div className="dashboard-card-heading"><Upload size={22} /><h2>Rating preview</h2></div>
+            {preview.length === 0 ? (
+              <div className="dashboard-empty-state"><span>Preview changes before publishing.</span></div>
+            ) : (
+              <div className="rating-history">
+                {preview.map((row) => (
+                  <div className="rating-row" key={row.id}>
+                    <span>{row.full_name || row.studentId}</span>
+                    <span>{row.oldRating} → <strong>{row.newRating}</strong></span>
+                    <span className={row.ratingChange >= 0 ? 'rating-positive' : 'rating-negative'}>{row.ratingChange >= 0 ? '+' : ''}{row.ratingChange}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {error && <p className="form-message form-error">{error}</p>}
+            {status && <p className="form-message form-success"><CheckCircle2 size={16} /> {status}</p>}
+            {preview.length > 0 && <button className="btn-secondary" type="button" onClick={exportPreview}><Download size={17} /> Export preview CSV</button>}
+            <button className="btn-primary" type="button" onClick={publishContest} disabled={saving || preview.length === 0}>{saving ? 'Publishing...' : 'Publish ratings'}</button>
+          </SpotlightCard>
+        </section>
+      </div>
+    </PageShell>
   )
 }
 

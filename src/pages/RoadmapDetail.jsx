@@ -1,9 +1,11 @@
 import React from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Code2 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+// eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
 import { roadmapData } from './roadmapData';
+import { PageShell, ScrollProgressBar } from '../components/DesignUI';
 
 const topicGuideLibrary = [
   {
@@ -426,344 +428,315 @@ const RoadmapDetail = () => {
   }
 
   return (
-    <div className="container animate-fade-in" style={{ paddingTop: '4rem', paddingBottom: '6rem', maxWidth: '1200px' }}>
-      <Link to="/roadmap" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-secondary)', marginBottom: '2rem', transition: 'color 0.2s' }} className="hover-white">
-        <ArrowLeft size={20} /> Back to Roadmap
-      </Link>
-      
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="glass-panel roadmap-detail-content"
-      >
-        <div className="phase-header" style={{ marginBottom: '2rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '1.5rem' }}>
-          <span className="phase-chip">{phase.title.split(':')[0]}</span>
-          <h1 style={{ fontSize: '2.5rem', color: 'var(--accent-blue)', marginBottom: '0.5rem' }}>
-            {phase.title}
-          </h1>
-          <p style={{ fontSize: '1.25rem', color: 'var(--text-secondary)' }}>{phase.description}</p>
-        </div>
-        
-        <div className="markdown-body">
-          <ReactMarkdown>{phase.elaborateContent}</ReactMarkdown>
-        </div>
+    <PageShell accent="violet">
+      <ScrollProgressBar />
+      <div className="container animate-fade-in roadmap-detail-wrap">
+        <Link to="/roadmap" className="history-back">
+          <ArrowLeft size={16} /> Back to Roadmap
+        </Link>
 
-        <section className="deep-dive-wrapper">
-          <div className="deep-dive-title-row">
-            <h2>Topic Deep Dive Modules</h2>
-            <span>theory + complexity + starter code</span>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="glass-panel roadmap-detail-content"
+        >
+          <div className="phase-header">
+            <span className="phase-chip">{phase.title.split(':')[0]}</span>
+            <h1>{phase.title}</h1>
+            <p>{phase.description}</p>
           </div>
 
-          <div className="deep-dive-grid">
-            {phase.topics.map((topic) => {
-              const guide = getTopicGuide(topic);
-              return (
-                <article key={topic} className="deep-card">
-                  <h3>{topic}</h3>
-                  <p><strong>Theory:</strong> {guide.theory}</p>
-                  <p><strong>When to Use:</strong> {guide.whenToUse}</p>
-                  <p><strong>Complexity Goal:</strong> {guide.complexity}</p>
-                  <pre><code>{guide.snippet}</code></pre>
-                </article>
-              );
-            })}
+          <div className="markdown-body">
+            <ReactMarkdown>{phase.elaborateContent}</ReactMarkdown>
           </div>
-        </section>
-      </motion.div>
+
+          <section className="deep-dive-wrapper">
+            <div className="deep-dive-title-row">
+              <h2><Code2 size={22} /> Topic Deep Dive Modules</h2>
+              <span>theory + complexity + starter code</span>
+            </div>
+
+            <div className="deep-dive-grid">
+              {phase.topics.map((topic, index) => {
+                const guide = getTopicGuide(topic);
+                return (
+                  <article key={topic} className="deep-card">
+                    <div className="deep-card-head">
+                      <span className="deep-card-idx">{String(index + 1).padStart(2, '0')}</span>
+                      <h3>{topic}</h3>
+                    </div>
+                    <p><strong>Theory:</strong> {guide.theory}</p>
+                    <p><strong>When to Use:</strong> {guide.whenToUse}</p>
+                    <p><strong>Complexity Goal:</strong> {guide.complexity}</p>
+                    <pre><code>{guide.snippet}</code></pre>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        </motion.div>
+      </div>
 
       <style>{`
-        .hover-white:hover { color: var(--accent-blue) !important; }
-
+        .roadmap-detail-wrap {
+          padding-top: 3rem;
+          padding-bottom: 6rem;
+          max-width: 1160px;
+        }
         .roadmap-detail-content {
-          font-family: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', sans-serif;
-          background:
-            radial-gradient(circle at top right, rgba(255, 144, 114, 0.16), transparent 40%),
-            radial-gradient(circle at 15% 10%, rgba(3, 180, 188, 0.14), transparent 45%),
-            var(--glass-bg);
+          padding: clamp(1.5rem, 4vw, 3rem);
+          border-radius: 28px;
+          position: relative;
+          overflow: hidden;
         }
-
-        .phase-header h1 {
-          font-family: 'Sora', 'Plus Jakarta Sans', 'Inter', sans-serif;
-          letter-spacing: -0.02em;
+        .roadmap-detail-content::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 3px;
+          background: var(--accent-gradient);
         }
-
+        .phase-header {
+          margin-bottom: 2.25rem;
+          border-bottom: 1px solid var(--glass-border);
+          padding-bottom: 1.75rem;
+        }
         .phase-chip {
           display: inline-flex;
-          margin-bottom: 0.8rem;
-          padding: 0.32rem 0.75rem;
+          margin-bottom: 0.9rem;
+          padding: 0.32rem 0.85rem;
           border-radius: 999px;
-          font-size: 0.8rem;
+          font-family: var(--font-mono);
+          font-size: 0.74rem;
           text-transform: uppercase;
-          letter-spacing: 0.08em;
+          letter-spacing: 0.1em;
           font-weight: 700;
-          color: #ffe0d7;
-          background: rgba(255, 144, 114, 0.2);
-          border: 1px solid rgba(255, 144, 114, 0.4);
+          color: #ffffff;
+          background: var(--accent-gradient);
         }
-        
-        .markdown-body {
+        .phase-header h1 {
+          font-size: clamp(1.85rem, 4.8vw, 2.75rem);
+          color: var(--text-primary);
+          margin-bottom: 0.65rem;
+        }
+        .phase-header p {
+          font-size: 1.12rem;
           color: var(--text-secondary);
-          font-size: 1.08rem;
+        }
+        .roadmap-detail-content .markdown-body {
+          color: var(--text-secondary);
+          font-size: 1.05rem;
           line-height: 1.85;
-          letter-spacing: 0.01em;
         }
-
-        .markdown-body h2 {
+        .roadmap-detail-content .markdown-body h2 {
           color: var(--text-primary);
-          font-size: clamp(1.55rem, 3.8vw, 2rem);
-          margin: 2.8rem 0 1.3rem 0;
-          padding: 0.5rem 0 0.7rem;
-          border-bottom: 1px solid rgba(88, 166, 255, 0.28);
-          font-family: 'Sora', 'Plus Jakarta Sans', sans-serif;
+          font-family: var(--font-display);
+          font-size: clamp(1.5rem, 3.6vw, 2rem);
+          margin: 2.6rem 0 1.2rem;
+          padding-bottom: 0.6rem;
+          border-bottom: 1px solid var(--glass-border);
         }
-
-        .markdown-body h3 {
-          color: var(--accent-blue);
-          font-size: clamp(1.18rem, 3vw, 1.45rem);
-          margin: 1.8rem 0 0.9rem 0;
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          background: rgba(3, 180, 188, 0.09);
-          border-left: 3px solid var(--accent-blue);
-          border-radius: 0 10px 10px 0;
-          padding: 0.65rem 0.9rem;
+        .roadmap-detail-content .markdown-body h3 {
+          color: var(--accent-primary);
+          font-size: clamp(1.15rem, 2.8vw, 1.4rem);
+          margin: 1.8rem 0 0.85rem;
+          background: rgba(var(--accent-rgb), 0.08);
+          border-left: 3px solid var(--accent-primary);
+          border-radius: 0 12px 12px 0;
+          padding: 0.65rem 1rem;
         }
-
-        .markdown-body h4 {
-          color: #FF9072;
-          font-size: 1.06rem;
-          margin: 1.5rem 0 0.5rem;
-          font-weight: 700;
+        .roadmap-detail-content .markdown-body h4 {
+          color: var(--accent-secondary);
+          font-family: var(--font-mono);
+          font-size: 0.92rem;
+          margin: 1.4rem 0 0.45rem;
           text-transform: uppercase;
-          letter-spacing: 0.04em;
+          letter-spacing: 0.06em;
         }
-
-        .markdown-body p {
-          margin-bottom: 1.1rem;
+        .roadmap-detail-content .markdown-body p { margin-bottom: 1.05rem; }
+        .roadmap-detail-content .markdown-body strong { color: var(--text-primary); }
+        .roadmap-detail-content .markdown-body ul {
+          margin-bottom: 1.45rem;
+          padding-left: 1.4rem;
         }
-
-        .markdown-body p strong {
-          color: var(--text-primary);
-          font-weight: 600;
-        }
-
-        .markdown-body ul {
-          margin-bottom: 1.5rem;
-          padding-left: 1.5rem;
-        }
-
-        .markdown-body li {
-          margin-bottom: 0.75rem;
+        .roadmap-detail-content .markdown-body li {
+          margin-bottom: 0.65rem;
           position: relative;
         }
-
-        .markdown-body li::before {
+        .roadmap-detail-content .markdown-body li::before {
           content: '•';
-          color: var(--accent-blue);
+          color: var(--accent-primary);
           position: absolute;
-          left: -1.25rem;
+          left: -1.15rem;
           font-weight: bold;
         }
-
-        .markdown-body hr {
+        .roadmap-detail-content .markdown-body hr {
           border: none;
-          border-top: 1px solid rgba(88, 166, 255, 0.15);
-          margin: 2.2rem 0;
+          border-top: 1px solid var(--glass-border);
+          margin: 2rem 0;
+        }
+        .roadmap-detail-content .markdown-body table {
+          width: 100%;
+          border-collapse: collapse;
+          margin: 1.5rem 0 2rem;
+          font-size: 0.96rem;
+        }
+        .roadmap-detail-content .markdown-body th {
+          background: rgba(var(--accent-rgb), 0.12);
+          color: var(--accent-primary);
+          padding: 0.78rem 1rem;
+          text-align: left;
+          border: 1px solid var(--glass-border);
+          font-family: var(--font-mono);
+          font-size: 0.8rem;
+          text-transform: uppercase;
+        }
+        .roadmap-detail-content .markdown-body td {
+          padding: 0.65rem 1rem;
+          border: 1px solid var(--glass-border);
+          color: var(--text-secondary);
+        }
+        .roadmap-detail-content .markdown-body pre {
+          background: #0b0f17 !important;
+          border: 1px solid rgba(255, 255, 255, 0.1) !important;
+          border-radius: 14px;
+          padding: 2.3rem 1.4rem 1.35rem;
+          margin: 1.4rem 0 1.9rem;
+          overflow-x: auto;
+          position: relative;
+          box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.6);
+        }
+        .roadmap-detail-content .markdown-body pre::before {
+          content: 'C++  ● ● ●';
+          position: absolute;
+          top: 0.62rem;
+          left: 1.15rem;
+          right: 1.15rem;
+          font-family: var(--font-mono);
+          font-size: 0.68rem;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          color: #64748b;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+          padding-bottom: 0.42rem;
+        }
+        .roadmap-detail-content .markdown-body pre code {
+          background: transparent !important;
+          padding: 0 !important;
+          border: none !important;
+          font-family: var(--font-mono);
+          font-size: 0.88rem;
+          line-height: 1.72;
+          color: #e2e8f0 !important;
+          display: block;
+          white-space: pre;
+        }
+        .roadmap-detail-content .markdown-body code:not(pre code) {
+          font-family: var(--font-mono);
+          background: #111827 !important;
+          color: #67e8f9 !important;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          padding: 0.14rem 0.44rem;
+          border-radius: 6px;
+          font-size: 0.86em;
         }
 
         .deep-dive-wrapper {
           margin-top: 2.8rem;
           border-top: 1px solid var(--glass-border);
-          padding-top: 2rem;
+          padding-top: 2.25rem;
         }
-
         .deep-dive-title-row {
           display: flex;
-          align-items: flex-end;
+          align-items: center;
           justify-content: space-between;
           gap: 1rem;
-          margin-bottom: 1.2rem;
+          margin-bottom: 1.35rem;
+          flex-wrap: wrap;
         }
-
         .deep-dive-title-row h2 {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.6rem;
           margin: 0;
           color: var(--text-primary);
-          font-family: 'Sora', 'Plus Jakarta Sans', sans-serif;
-          font-size: clamp(1.25rem, 3.4vw, 1.65rem);
+          font-size: clamp(1.3rem, 3.2vw, 1.75rem);
         }
-
         .deep-dive-title-row span {
-          color: var(--text-secondary);
-          font-size: 0.92rem;
+          font-family: var(--font-mono);
+          color: var(--accent-primary);
+          font-size: 0.76rem;
           text-transform: uppercase;
-          letter-spacing: 0.06em;
-          font-weight: 600;
+          letter-spacing: 0.08em;
+          padding: 0.3rem 0.75rem;
+          border-radius: 999px;
+          background: rgba(var(--accent-rgb), 0.1);
+          border: 1px solid rgba(var(--accent-rgb), 0.28);
         }
-
         .deep-dive-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-          gap: 1rem;
+          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+          gap: 1.15rem;
         }
-
         .deep-card {
-          background: rgba(9, 24, 26, 0.56);
-          border: 1px solid rgba(3, 180, 188, 0.2);
-          border-radius: 14px;
-          padding: 1rem;
+          background: var(--surface-subtle);
+          border: 1px solid var(--glass-border);
+          border-radius: 18px;
+          padding: 1.2rem;
           transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
-
         .deep-card:hover {
           transform: translateY(-3px);
-          border-color: rgba(255, 144, 114, 0.46);
-          box-shadow: 0 10px 20px rgba(5, 14, 18, 0.34);
+          border-color: rgba(var(--accent-rgb), 0.48);
+          box-shadow: var(--shadow-card-hover);
         }
-
-        .deep-card h3 {
-          margin: 0 0 0.7rem;
-          font-size: 1.04rem;
-          color: #d9fcff;
-          line-height: 1.45;
+        .deep-card-head {
+          display: flex;
+          align-items: center;
+          gap: 0.65rem;
+          margin-bottom: 0.85rem;
         }
-
-        .deep-card p {
-          margin: 0 0 0.56rem;
-          color: #c9d9dd;
-          font-size: 0.94rem;
-          line-height: 1.62;
-        }
-
-        .deep-card p strong {
-          color: #fff2ee;
-        }
-
-        .deep-card pre {
-          margin: 0.75rem 0 0;
-          border-radius: 10px;
-          border: 1px solid #2f3847;
-          background: #0d1117;
-          padding: 0.75rem;
-          overflow-x: auto;
-        }
-
-        .deep-card code {
-          font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
-          font-size: 0.8rem;
-          line-height: 1.62;
-          color: #e6edf3;
-        }
-
-        [data-theme='light'] .phase-chip {
-          color: #bf4b30;
-          background: rgba(255, 144, 114, 0.16);
-        }
-
-        [data-theme='light'] .deep-card {
-          background: rgba(255, 255, 255, 0.85);
-          border-color: rgba(2, 142, 147, 0.22);
-        }
-
-        [data-theme='light'] .deep-card h3 {
-          color: #15313a;
-        }
-
-        [data-theme='light'] .deep-card p {
-          color: #3b5560;
-        }
-
-        [data-theme='light'] .deep-card p strong {
-          color: #112028;
-        }
-
-        /* ── Tables ── */
-        .markdown-body table {
-          width: 100%;
-          border-collapse: collapse;
-          margin: 1.5rem 0 2rem;
-          font-size: 1rem;
-        }
-        .markdown-body th {
-          background: rgba(88, 166, 255, 0.12);
-          color: #58a6ff;
-          padding: 0.75rem 1rem;
-          text-align: left;
-          border: 1px solid rgba(88, 166, 255, 0.2);
+        .deep-card-idx {
+          font-family: var(--font-mono);
+          font-size: 0.72rem;
           font-weight: 700;
-        }
-        .markdown-body td {
-          padding: 0.65rem 1rem;
-          border: 1px solid rgba(120,120,180,0.15);
-          color: var(--text-secondary);
-        }
-        .markdown-body tr:nth-child(even) td {
-          background: rgba(255,255,255,0.03);
-        }
-
-        /* ── Code blocks: ALWAYS dark — never affected by theme ── */
-        .markdown-body pre {
-          background: #0d1117 !important;
-          border: 1px solid #30363d !important;
-          border-radius: 12px;
-          padding: 1.5rem 1.75rem;
-          margin: 1.5rem 0 2rem;
-          overflow-x: auto;
-          position: relative;
-          box-shadow: 0 4px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
-        }
-
-        /* "C++" badge on every code block */
-        .markdown-body pre::before {
-          content: 'C++';
-          position: absolute;
-          top: 0.55rem;
-          right: 1rem;
-          font-size: 0.7rem;
-          font-family: 'Courier New', monospace;
-          font-weight: 700;
-          letter-spacing: 0.08em;
-          color: #58a6ff;
-          opacity: 0.6;
-          text-transform: uppercase;
-        }
-
-        .markdown-body pre code {
-          background: transparent !important;
-          padding: 0 !important;
-          border: none !important;
-          font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
-          font-size: 0.91rem;
-          line-height: 1.75;
-          color: #e6edf3 !important;
-          display: block;
-          white-space: pre;
-        }
-
-        /* ── Inline code: dark pill always ── */
-        .markdown-body code:not(pre code) {
-          font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
-          background: #161b22 !important;
-          color: #79c0ff !important;
-          border: 1px solid #30363d;
-          padding: 0.15rem 0.45rem;
+          color: var(--accent-primary);
+          background: rgba(var(--accent-rgb), 0.12);
+          border: 1px solid rgba(var(--accent-rgb), 0.28);
+          padding: 0.2rem 0.5rem;
           border-radius: 6px;
-          font-size: 0.88em;
-          font-weight: 500;
         }
-
-        @media (max-width: 768px) {
-          .deep-dive-title-row {
-            flex-direction: column;
-            align-items: flex-start;
-          }
-
-          .deep-dive-title-row span {
-            font-size: 0.78rem;
-          }
+        .deep-card h3 {
+          margin: 0;
+          font-size: 1.05rem;
+          color: var(--text-primary);
+          line-height: 1.35;
+        }
+        .deep-card p {
+          margin: 0 0 0.55rem;
+          color: var(--text-secondary);
+          font-size: 0.92rem;
+          line-height: 1.6;
+        }
+        .deep-card p strong { color: var(--text-primary); }
+        .deep-card pre {
+          margin: 0.8rem 0 0;
+          border-radius: 12px;
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          background: #0b0f17;
+          padding: 0.9rem;
+          overflow-x: auto;
+        }
+        .deep-card code {
+          font-family: var(--font-mono);
+          font-size: 0.78rem;
+          line-height: 1.6;
+          color: #e2e8f0;
         }
       `}</style>
-    </div>
+    </PageShell>
   );
 };
 

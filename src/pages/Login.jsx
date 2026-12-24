@@ -1,9 +1,10 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, ExternalLink, KeyRound, LoaderCircle, LogIn } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/useAuth'
 import { batches, departments } from '../data/profileOptions'
+import { PageShell, SpotlightCard } from '../components/DesignUI'
 
 const verificationProblem = {
   name: 'Watermelon (4A)',
@@ -241,111 +242,113 @@ const Login = () => {
   }
 
   return (
-    <div className="container auth-page animate-fade-in">
-      <div className="auth-panel glass-panel">
-        <div className="auth-heading">
-          <span className="auth-icon"><LogIn size={22} /></span>
-          <p className="eyebrow">CPWING STUDENT ACCESS</p>
-          <h1>{mode === 'login' ? 'Welcome back' : mode === 'forgot' ? 'Reset your password' : 'Create your account'}</h1>
-          <p>{mode === 'login' ? 'Sign in to view your student profile and contest progress.' : mode === 'forgot' ? 'Verify your Codeforces account before changing your password.' : 'Enter your information, submit the required compilation error, then finish registration.'}</p>
-        </div>
+    <PageShell accent="emerald">
+      <div className="container auth-page animate-fade-in">
+        <SpotlightCard className="auth-panel">
+          <div className="auth-heading">
+            <span className="auth-icon"><LogIn size={22} /></span>
+            <p className="eyebrow">CPWING STUDENT ACCESS</p>
+            <h1>{mode === 'login' ? 'Welcome back' : mode === 'forgot' ? 'Reset your password' : 'Create your account'}</h1>
+            <p>{mode === 'login' ? 'Sign in to view your student profile and contest progress.' : mode === 'forgot' ? 'Verify your Codeforces account before changing your password.' : 'Enter your information, submit the required compilation error, then finish registration.'}</p>
+          </div>
 
-        <form onSubmit={handleSubmit} className="auth-form">
-          {mode === 'signup' && (
-            <>
-              <label htmlFor="full_name">Full name</label>
-              <input id="full_name" name="full_name" value={profile.full_name} onChange={updateProfile} required autoComplete="name" />
-              <label htmlFor="student_id">Student ID</label>
-              <input id="student_id" name="student_id" value={profile.student_id} onChange={updateProfile} required />
-              <label htmlFor="department">Department</label>
-              <select id="department" name="department" value={profile.department} onChange={updateProfile} required>
-                <option value="" disabled>Select department</option>
-                {departments.map((department) => <option key={department} value={department}>{department}</option>)}
-              </select>
-              <label htmlFor="batch">Batch</label>
-              <select id="batch" name="batch" value={profile.batch} onChange={updateProfile} required>
-                <option value="" disabled>Select batch</option>
-                {batches.map((batch) => <option key={batch} value={batch}>{batch}</option>)}
-              </select>
-              <label htmlFor="codeforces_handle">Codeforces handle</label>
-              <input id="codeforces_handle" name="codeforces_handle" value={profile.codeforces_handle} onChange={updateProfile} required autoComplete="username" />
+          <form onSubmit={handleSubmit} className="auth-form">
+            {mode === 'signup' && (
+              <>
+                <label htmlFor="full_name">Full name</label>
+                <input id="full_name" name="full_name" value={profile.full_name} onChange={updateProfile} required autoComplete="name" />
+                <label htmlFor="student_id">Student ID</label>
+                <input id="student_id" name="student_id" value={profile.student_id} onChange={updateProfile} required />
+                <label htmlFor="department">Department</label>
+                <select id="department" name="department" value={profile.department} onChange={updateProfile} required>
+                  <option value="" disabled>Select department</option>
+                  {departments.map((department) => <option key={department} value={department}>{department}</option>)}
+                </select>
+                <label htmlFor="batch">Batch</label>
+                <select id="batch" name="batch" value={profile.batch} onChange={updateProfile} required>
+                  <option value="" disabled>Select batch</option>
+                  {batches.map((batch) => <option key={batch} value={batch}>{batch}</option>)}
+                </select>
+                <label htmlFor="codeforces_handle">Codeforces handle</label>
+                <input id="codeforces_handle" name="codeforces_handle" value={profile.codeforces_handle} onChange={updateProfile} required autoComplete="username" />
 
-              <div className="dashboard-empty-state">
-                <strong>Required: submit a compilation error for {verificationProblem.name}</strong>
-                <span>Submit a deliberate syntax error to this exact problem using the Codeforces handle above, then click the final button below.</span>
-                <strong className={`codeforces-verification-status codeforces-status-${codeforcesStatus}`}>
-                  {codeforcesStatus === 'verified' ? 'Codeforces verified' : codeforcesStatus === 'checking' ? 'Checking Codeforces submission...' : codeforcesStatus === 'ready' ? 'Verification started - submit a new error' : 'Codeforces not verified'}
-                </strong>
-              </div>
+                <div className="dashboard-empty-state">
+                  <strong>Required: submit a compilation error for {verificationProblem.name}</strong>
+                  <span>Submit a deliberate syntax error to this exact problem using the Codeforces handle above, then click the final button below.</span>
+                  <strong className={`codeforces-verification-status codeforces-status-${codeforcesStatus}`}>
+                    {codeforcesStatus === 'verified' ? 'Codeforces verified' : codeforcesStatus === 'checking' ? 'Checking Codeforces submission...' : codeforcesStatus === 'ready' ? 'Verification started - submit a new error' : 'Codeforces not verified'}
+                  </strong>
+                </div>
 
-              <a className="btn-secondary" href={verificationProblem.url} target="_blank" rel="noreferrer"><ExternalLink size={18} /> Open {verificationProblem.name}</a>
-              <button className="btn-secondary" type="button" onClick={handleCodeforcesVerification} disabled={loading || !profile.codeforces_handle}>
-                <CheckCircle2 size={18} /> {codeforcesStatus === 'checking' ? 'Checking...' : verificationBaselineIds ? 'Verify Codeforces' : 'Start verification'}
-              </button>
-            </>
+                <a className="btn-secondary" href={verificationProblem.url} target="_blank" rel="noreferrer"><ExternalLink size={18} /> Open {verificationProblem.name}</a>
+                <button className="btn-secondary" type="button" onClick={handleCodeforcesVerification} disabled={loading || !profile.codeforces_handle}>
+                  <CheckCircle2 size={18} /> {codeforcesStatus === 'checking' ? 'Checking...' : verificationBaselineIds ? 'Verify Codeforces' : 'Start verification'}
+                </button>
+              </>
+            )}
+
+            {mode === 'forgot' && (
+              <>
+                <label htmlFor="forgot_codeforces_handle">Codeforces handle</label>
+                <input id="forgot_codeforces_handle" value={forgotHandle} onChange={(event) => { setForgotHandle(event.target.value); setForgotStatus('not-verified'); setForgotBaselineIds(null); setForgotSubmissionId(null) }} required />
+
+                <div className="dashboard-empty-state">
+                  <strong>Verify with a new compilation error for {verificationProblem.name}</strong>
+                  <span>Start verification, submit a new compilation error from this handle, then click Verify Codeforces again.</span>
+                  <strong className={`codeforces-verification-status codeforces-status-${forgotStatus}`}>
+                    {forgotStatus === 'verified' ? 'Codeforces verified' : forgotStatus === 'checking' ? 'Checking Codeforces submission...' : forgotStatus === 'ready' ? 'Verification started - submit a new error' : 'Codeforces not verified'}
+                  </strong>
+                </div>
+
+                <a className="btn-secondary" href={verificationProblem.url} target="_blank" rel="noreferrer"><ExternalLink size={18} /> Open {verificationProblem.name}</a>
+                <button className="btn-secondary" type="button" onClick={handleForgotVerification} disabled={loading || !forgotHandle}>
+                  <CheckCircle2 size={18} /> {forgotStatus === 'checking' ? 'Checking...' : forgotBaselineIds ? 'Verify Codeforces' : 'Start verification'}
+                </button>
+              </>
+            )}
+
+            <label htmlFor="email">Email</label>
+            <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" />
+
+            {mode !== 'forgot' && (
+              <>
+                <label htmlFor="password">Password</label>
+                <input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
+              </>
+            )}
+
+            {mode === 'forgot' && (
+              <>
+                <label htmlFor="new_password">New password</label>
+                <input id="new_password" type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required minLength={8} autoComplete="new-password" />
+              </>
+            )}
+
+            {error && <p className="form-message form-error">{error}</p>}
+            {message && <p className="form-message form-success">{message}</p>}
+
+            <button className="btn-primary auth-submit" type="submit" disabled={loading || (mode === 'signup' && codeforcesStatus !== 'verified') || (mode === 'forgot' && forgotStatus !== 'verified')}>
+              {loading ? <LoaderCircle className="spin" size={18} /> : mode === 'login' ? <LogIn size={18} /> : mode === 'forgot' ? <KeyRound size={18} /> : <CheckCircle2 size={18} />}
+              {mode === 'login' ? 'Sign in' : mode === 'forgot' ? 'Change password' : codeforcesStatus === 'verified' ? 'Create account' : 'Verify Codeforces first'}
+              {!loading && <ArrowRight size={18} />}
+            </button>
+          </form>
+
+          {mode === 'login' && (
+            <button className="auth-switch" type="button" onClick={openForgotPassword}>Forgot password?</button>
           )}
-
-          {mode === 'forgot' && (
-            <>
-              <label htmlFor="forgot_codeforces_handle">Codeforces handle</label>
-              <input id="forgot_codeforces_handle" value={forgotHandle} onChange={(event) => { setForgotHandle(event.target.value); setForgotStatus('not-verified'); setForgotBaselineIds(null); setForgotSubmissionId(null) }} required />
-
-              <div className="dashboard-empty-state">
-                <strong>Verify with a new compilation error for {verificationProblem.name}</strong>
-                <span>Start verification, submit a new compilation error from this handle, then click Verify Codeforces again.</span>
-                <strong className={`codeforces-verification-status codeforces-status-${forgotStatus}`}>
-                  {forgotStatus === 'verified' ? 'Codeforces verified' : forgotStatus === 'checking' ? 'Checking Codeforces submission...' : forgotStatus === 'ready' ? 'Verification started - submit a new error' : 'Codeforces not verified'}
-                </strong>
-              </div>
-
-              <a className="btn-secondary" href={verificationProblem.url} target="_blank" rel="noreferrer"><ExternalLink size={18} /> Open {verificationProblem.name}</a>
-              <button className="btn-secondary" type="button" onClick={handleForgotVerification} disabled={loading || !forgotHandle}>
-                <CheckCircle2 size={18} /> {forgotStatus === 'checking' ? 'Checking...' : forgotBaselineIds ? 'Verify Codeforces' : 'Start verification'}
-              </button>
-            </>
-          )}
-
-          <label htmlFor="email">Email</label>
-          <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" />
-
           {mode !== 'forgot' && (
-            <>
-              <label htmlFor="password">Password</label>
-              <input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
-            </>
+            <button className="auth-switch" type="button" onClick={switchMode}>
+              {mode === 'login' ? 'New to CPWING? Create an account' : 'Already have an account? Sign in'}
+            </button>
           )}
-
           {mode === 'forgot' && (
-            <>
-              <label htmlFor="new_password">New password</label>
-              <input id="new_password" type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required minLength={8} autoComplete="new-password" />
-            </>
+            <button className="auth-switch" type="button" onClick={() => { setMode('login'); setError(''); setMessage('') }}>Back to sign in</button>
           )}
-
-          {error && <p className="form-message form-error">{error}</p>}
-          {message && <p className="form-message form-success">{message}</p>}
-
-          <button className="btn-primary auth-submit" type="submit" disabled={loading || (mode === 'signup' && codeforcesStatus !== 'verified') || (mode === 'forgot' && forgotStatus !== 'verified')}>
-            {loading ? <LoaderCircle className="spin" size={18} /> : mode === 'login' ? <LogIn size={18} /> : mode === 'forgot' ? <KeyRound size={18} /> : <CheckCircle2 size={18} />}
-            {mode === 'login' ? 'Sign in' : mode === 'forgot' ? 'Change password' : codeforcesStatus === 'verified' ? 'Create account' : 'Verify Codeforces first'}
-            {!loading && <ArrowRight size={18} />}
-          </button>
-        </form>
-
-        {mode === 'login' && (
-          <button className="auth-switch" type="button" onClick={openForgotPassword}>Forgot password?</button>
-        )}
-        {mode !== 'forgot' && (
-          <button className="auth-switch" type="button" onClick={switchMode}>
-            {mode === 'login' ? 'New to CPWING? Create an account' : 'Already have an account? Sign in'}
-          </button>
-        )}
-        {mode === 'forgot' && (
-          <button className="auth-switch" type="button" onClick={() => { setMode('login'); setError(''); setMessage('') }}>Back to sign in</button>
-        )}
-        <Link className="auth-back" to="/">Return to homepage</Link>
+          <Link className="auth-back" to="/">Return to homepage</Link>
+        </SpotlightCard>
       </div>
-    </div>
+    </PageShell>
   )
 }
 

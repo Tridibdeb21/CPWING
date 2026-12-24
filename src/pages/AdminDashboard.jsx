@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { BarChart3, Bell, MessageSquare, ShieldCheck, Trophy, Users } from 'lucide-react'
+import { BarChart3, Bell, Images, MessageSquare, ShieldCheck, Trophy, Users } from 'lucide-react'
 import { Navigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { supabase } from '../lib/supabase'
+import { PageShell, SpotlightCard } from '../components/DesignUI'
 
 const AdminDashboard = () => {
   const { user, loading } = useAuth()
@@ -41,13 +42,66 @@ const AdminDashboard = () => {
   if (!user || !isAdmin) return <Navigate to="/dashboard" replace />
 
   return (
-    <div className="container dashboard-page animate-fade-in">
-      <div className="dashboard-header"><div><p className="eyebrow">ADMIN CONTROL CENTER</p><h1>Admin dashboard</h1><p className="dashboard-subtitle">Monitor students, contests, ratings, and communication.</p></div><ShieldCheck className="admin-dashboard-icon" size={52} /></div>
-      {error && <div className="dashboard-empty-state admin-error">{error}</div>}
-      <section className="admin-stat-grid"><div className="glass-panel admin-stat"><Users size={22} /><span>Total students</span><strong>{stats.students}</strong></div><div className="glass-panel admin-stat"><Trophy size={22} /><span>Total contests</span><strong>{stats.contests}</strong></div><div className="glass-panel admin-stat"><MessageSquare size={22} /><span>Messages sent</span><strong>{stats.messages}</strong></div></section>
-      <section className="admin-data-grid"><article className="glass-panel admin-data-card"><div className="dashboard-card-heading"><BarChart3 size={22} /><h2>Top-rated students</h2></div>{topStudents.length === 0 ? <div className="dashboard-empty-state">No published ratings yet.</div> : <div className="admin-ranking-list">{topStudents.map((student, index) => <div className="admin-ranking-row" key={student.user_id}><strong>#{index + 1}</strong><span>{student.profiles?.full_name || 'Unnamed student'}<small>{student.profiles?.student_id}</small></span><b>{student.rating}</b></div>)}</div>}</article><article className="glass-panel admin-data-card"><div className="dashboard-card-heading"><BarChart3 size={22} /><h2>Recent rating changes</h2></div>{recentChanges.length === 0 ? <div className="dashboard-empty-state">No rating changes yet.</div> : <div className="admin-ranking-list">{recentChanges.map((rating) => <div className="admin-ranking-row" key={`${rating.user_id}-${rating.month}`}><span>{rating.profiles?.full_name || 'Unnamed student'}<small>{rating.month}</small></span><b className={rating.rating_change >= 0 ? 'rating-positive' : 'rating-negative'}>{rating.rating_change >= 0 ? '+' : ''}{rating.rating_change}</b></div>)}</div>}</article></section>
-      <div className="admin-action-links"><Link className="btn-primary" to="/admin/contest"><Trophy size={18} /> Manage contest</Link><Link className="btn-secondary" to="/admin/registrations"><Users size={18} /> Participants</Link><Link className="btn-secondary" to="/admin/messages"><MessageSquare size={18} /> Send message</Link><Link className="btn-secondary" to="/admin/notices"><Bell size={18} /> Manage notices</Link><Link className="btn-secondary" to="/admin/feedback"><MessageSquare size={18} /> Student feedback</Link></div>
-    </div>
+    <PageShell accent="amber">
+      <div className="container dashboard-page animate-fade-in">
+        <div className="dashboard-header">
+          <div>
+            <p className="eyebrow"><ShieldCheck size={14} /> ADMIN CONTROL CENTER</p>
+            <h1>Admin <span className="font-serif-accent text-gradient">dashboard</span></h1>
+            <p className="dashboard-subtitle">Monitor students, contests, ratings, and communication.</p>
+          </div>
+          <ShieldCheck className="admin-dashboard-icon" size={52} />
+        </div>
+        {error && <div className="dashboard-empty-state admin-error">{error}</div>}
+        <section className="admin-stat-grid">
+          <SpotlightCard className="admin-stat"><Users size={22} /><span>Total students</span><strong>{stats.students}</strong></SpotlightCard>
+          <SpotlightCard className="admin-stat"><Trophy size={22} /><span>Total contests</span><strong>{stats.contests}</strong></SpotlightCard>
+          <SpotlightCard className="admin-stat"><MessageSquare size={22} /><span>Messages sent</span><strong>{stats.messages}</strong></SpotlightCard>
+        </section>
+        <section className="admin-data-grid">
+          <SpotlightCard as="article" className="admin-data-card">
+            <div className="dashboard-card-heading"><BarChart3 size={22} /><h2>Top-rated students</h2></div>
+            {topStudents.length === 0 ? (
+              <div className="dashboard-empty-state">No published ratings yet.</div>
+            ) : (
+              <div className="admin-ranking-list">
+                {topStudents.map((student, index) => (
+                  <div className="admin-ranking-row" key={student.user_id}>
+                    <strong>#{index + 1}</strong>
+                    <span>{student.profiles?.full_name || 'Unnamed student'}<small>{student.profiles?.student_id}</small></span>
+                    <b>{student.rating}</b>
+                  </div>
+                ))}
+              </div>
+            )}
+          </SpotlightCard>
+          <SpotlightCard as="article" className="admin-data-card">
+            <div className="dashboard-card-heading"><BarChart3 size={22} /><h2>Recent rating changes</h2></div>
+            {recentChanges.length === 0 ? (
+              <div className="dashboard-empty-state">No rating changes yet.</div>
+            ) : (
+              <div className="admin-ranking-list">
+                {recentChanges.map((rating) => (
+                  <div className="admin-ranking-row" key={`${rating.user_id}-${rating.month}`}>
+                    <span>{rating.profiles?.full_name || 'Unnamed student'}<small>{rating.month}</small></span>
+                    <b className={rating.rating_change >= 0 ? 'rating-positive' : 'rating-negative'}>{rating.rating_change >= 0 ? '+' : ''}{rating.rating_change}</b>
+                  </div>
+                ))}
+              </div>
+            )}
+          </SpotlightCard>
+        </section>
+        <div className="admin-action-links">
+          <Link className="btn-primary" to="/admin/contest"><Trophy size={18} /> Manage contest</Link>
+          <Link className="btn-secondary" to="/admin/registrations"><Users size={18} /> Participants</Link>
+          <Link className="btn-secondary" to="/admin/messages"><MessageSquare size={18} /> Send message</Link>
+          <Link className="btn-secondary" to="/admin/notices"><Bell size={18} /> Manage notices</Link>
+          <Link className="btn-secondary" to="/admin/gallery"><Images size={18} /> Manage gallery</Link>
+          <Link className="btn-secondary" to="/admin/team-achievements"><Trophy size={18} /> Manage ICPC/IUPC results</Link>
+          <Link className="btn-secondary" to="/admin/feedback"><MessageSquare size={18} /> Student feedback</Link>
+        </div>
+      </div>
+    </PageShell>
   )
 }
 

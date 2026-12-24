@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Eraser, PenLine, RotateCcw, Trash2, Download, Hand, ImagePlus } from 'lucide-react';
+import { Eraser, PenLine, RotateCcw, Trash2, Download, Hand, ImagePlus, PenTool } from 'lucide-react';
+import { PageShell } from '../components/DesignUI';
 
 const DEFAULT_COLOR = '#0ea5e9';
 const DEFAULT_PEN_SIZE = 3;
@@ -27,7 +28,7 @@ const Whiteboard = () => {
   const [penSize, setPenSize] = useState(DEFAULT_PEN_SIZE);
   const [eraserSize, setEraserSize] = useState(DEFAULT_ERASER_SIZE);
   const [penColor, setPenColor] = useState(DEFAULT_COLOR);
-  const [history, setHistory] = useState([]);
+  const [, setHistory] = useState([]);
   const [imageItems, setImageItems] = useState([]);
   const [selectedImageId, setSelectedImageId] = useState(null);
   const [boardSize, setBoardSize] = useState({ width: INITIAL_CANVAS_WIDTH, height: INITIAL_CANVAS_HEIGHT });
@@ -146,16 +147,12 @@ const Whiteboard = () => {
 
     if (direction === 'left' || direction === 'right') {
       nextWidth += EXPAND_STEP;
-      if (direction === 'left') {
-        offsetX = EXPAND_STEP;
-      }
+      if (direction === 'left') offsetX = EXPAND_STEP;
     }
 
     if (direction === 'up' || direction === 'down') {
       nextHeight += EXPAND_STEP;
-      if (direction === 'up') {
-        offsetY = EXPAND_STEP;
-      }
+      if (direction === 'up') offsetY = EXPAND_STEP;
     }
 
     canvas.width = nextWidth;
@@ -216,6 +213,7 @@ const Whiteboard = () => {
       viewport.scrollLeft = Math.floor((INITIAL_CANVAS_WIDTH - viewport.clientWidth) / 2);
       viewport.scrollTop = Math.floor((INITIAL_CANVAS_HEIGHT - viewport.clientHeight) / 2);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const getPoint = (event) => {
@@ -287,9 +285,7 @@ const Whiteboard = () => {
   };
 
   const stopInteraction = () => {
-    if (drawingRef.current) {
-      saveBoardStateToStorage();
-    }
+    if (drawingRef.current) saveBoardStateToStorage();
     drawingRef.current = false;
     panningRef.current = false;
   };
@@ -310,9 +306,7 @@ const Whiteboard = () => {
       const next = [...prev];
       const last = next.pop();
       restoreSnapshot(last);
-      setTimeout(() => {
-        saveBoardStateToStorage(last.images || []);
-      }, 0);
+      setTimeout(() => saveBoardStateToStorage(last.images || []), 0);
       return next;
     });
   };
@@ -390,6 +384,7 @@ const Whiteboard = () => {
 
     window.addEventListener('paste', onPaste);
     return () => window.removeEventListener('paste', onPaste);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [imageItems]);
 
   const startImageMove = (event, imageId) => {
@@ -467,9 +462,7 @@ const Whiteboard = () => {
     };
 
     const onPointerUp = () => {
-      if (imageActionRef.current) {
-        saveBoardStateToStorage();
-      }
+      if (imageActionRef.current) saveBoardStateToStorage();
       imageActionRef.current = null;
     };
 
@@ -484,6 +477,7 @@ const Whiteboard = () => {
       window.removeEventListener('touchmove', onPointerMove);
       window.removeEventListener('touchend', onPointerUp);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boardSize.width, boardSize.height]);
 
   const deleteSelectedImage = () => {
@@ -532,254 +526,277 @@ const Whiteboard = () => {
 
     window.addEventListener('beforeunload', persistOnUnload);
     return () => window.removeEventListener('beforeunload', persistOnUnload);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [imageItems]);
 
   return (
-    <div className="container animate-fade-in" style={{ paddingTop: '2.5rem', paddingBottom: '3.5rem' }}>
-      <div style={{ textAlign: 'center', marginBottom: '1rem', padding: '0 1rem' }}>
-        <h1 style={{ fontSize: 'clamp(2rem, 8vw, 3.2rem)', marginBottom: '0.5rem' }}>
-          <span className="text-gradient">Dry Run Whiteboard</span>
-        </h1>
-      </div>
+    <PageShell accent="cyan">
+      <div className="container animate-fade-in wb-page">
+        <div className="editorial-hero" style={{ marginBottom: '2rem' }}>
+          <span className="eyebrow"><PenTool size={14} /> Studio Canvas</span>
+          <h1>
+            Dry Run <span className="font-serif-accent text-gradient">Whiteboard</span>
+          </h1>
+        </div>
 
-      <div className="glass-panel" style={{ maxWidth: '1200px', margin: '0 auto 1rem', padding: '0.9rem 1rem' }}>
-        <h3 style={{ margin: '0 0 0.55rem 0', color: 'var(--text-primary)', fontSize: '1rem' }}>Feature Guidelines</h3>
-        <ul style={{ margin: 0, paddingLeft: '1.1rem', color: 'var(--text-secondary)', lineHeight: 1.65 }}>
-          <li>Use Pen and Eraser to dry run your logic step by step.</li>
-          <li>Switch to Move to pan around the board in any direction.</li>
-          <li>Use Add Image or Ctrl+V to insert an image, then drag to move and drag the corner to resize.</li>
-          <li>Use Undo for recent actions, Clear to reset, and Save to download the board.</li>
-        </ul>
-      </div>
+        <div className="glass-panel wb-guidelines">
+          <h3>Feature Guidelines</h3>
+          <ul>
+            <li>Use Pen and Eraser to dry run your logic step by step.</li>
+            <li>Switch to Move to pan around the board in any direction.</li>
+            <li>Use Add Image or Ctrl+V to insert an image, then drag to move and drag the corner to resize.</li>
+            <li>Use Undo for recent actions, Clear to reset, and Save to download the board.</li>
+          </ul>
+        </div>
 
-      <div className="glass-panel" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0.85rem' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '0.8rem' }}>
-          <button
-            onClick={() => setTool('pen')}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-              border: tool === 'pen' ? '1px solid var(--accent-blue)' : '1px solid var(--glass-border)',
-              background: tool === 'pen' ? 'rgba(3, 180, 188, 0.14)' : 'transparent',
-              color: tool === 'pen' ? 'var(--accent-blue)' : 'var(--text-secondary)',
-              borderRadius: '10px', padding: '0.55rem 0.8rem', cursor: 'pointer', fontWeight: '600'
-            }}
-          >
-            <PenLine size={16} /> Pen
-          </button>
+        <div className="glass-panel wb-deck">
+          <div className="wb-toolbar">
+            <div className="wb-tool-group">
+              <button type="button" onClick={() => setTool('pen')} className={`wb-btn ${tool === 'pen' ? 'is-active' : ''}`}>
+                <PenLine size={15} /> Pen
+              </button>
+              <button type="button" onClick={() => setTool('eraser')} className={`wb-btn ${tool === 'eraser' ? 'is-active' : ''}`}>
+                <Eraser size={15} /> Eraser
+              </button>
+              <button type="button" onClick={() => setTool('move')} className={`wb-btn ${tool === 'move' ? 'is-active' : ''}`}>
+                <Hand size={15} /> Move
+              </button>
+            </div>
 
-          <button
-            onClick={() => setTool('eraser')}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-              border: tool === 'eraser' ? '1px solid var(--accent-blue)' : '1px solid var(--glass-border)',
-              background: tool === 'eraser' ? 'rgba(3, 180, 188, 0.14)' : 'transparent',
-              color: tool === 'eraser' ? 'var(--accent-blue)' : 'var(--text-secondary)',
-              borderRadius: '10px', padding: '0.55rem 0.8rem', cursor: 'pointer', fontWeight: '600'
-            }}
-          >
-            <Eraser size={16} /> Eraser
-          </button>
+            <div className="wb-tool-group">
+              {PEN_COLORS.map((color) => (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => { setTool('pen'); setPenColor(color); }}
+                  aria-label={`Select pen color ${color}`}
+                  className={`wb-swatch ${penColor === color && tool === 'pen' ? 'is-active' : ''}`}
+                  style={{ background: color }}
+                />
+              ))}
+            </div>
 
-          <button
-            onClick={() => setTool('move')}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-              border: tool === 'move' ? '1px solid var(--accent-blue)' : '1px solid var(--glass-border)',
-              background: tool === 'move' ? 'rgba(3, 180, 188, 0.14)' : 'transparent',
-              color: tool === 'move' ? 'var(--accent-blue)' : 'var(--text-secondary)',
-              borderRadius: '10px', padding: '0.55rem 0.8rem', cursor: 'pointer', fontWeight: '600'
-            }}
-          >
-            <Hand size={16} /> Move
-          </button>
-
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
-            {PEN_COLORS.map((color) => (
-              <button
-                key={color}
-                onClick={() => {
-                  setTool('pen');
-                  setPenColor(color);
-                }}
-                aria-label={`Select pen color ${color}`}
-                style={{
-                  width: '24px', height: '24px', borderRadius: '50%',
-                  border: penColor === color && tool === 'pen' ? '2px solid var(--accent-blue)' : '1px solid rgba(148, 163, 184, 0.55)',
-                  background: color, cursor: 'pointer', padding: 0
+            <label className="wb-slider-wrap">
+              <span>{tool === 'eraser' ? 'Eraser Size' : 'Pen Size'}</span>
+              <input
+                type="range"
+                min={tool === 'eraser' ? '8' : '1'}
+                max={tool === 'eraser' ? '80' : '24'}
+                value={tool === 'eraser' ? eraserSize : penSize}
+                onChange={(event) => {
+                  const nextSize = Number(event.target.value);
+                  if (tool === 'eraser') setEraserSize(nextSize);
+                  else setPenSize(nextSize);
                 }}
               />
-            ))}
+            </label>
+
+            <div className="wb-tool-group">
+              <button type="button" onClick={undo} className="wb-btn"><RotateCcw size={15} /> Undo</button>
+              <button type="button" onClick={clearBoard} className="wb-btn wb-btn-danger"><Trash2 size={15} /> Clear</button>
+              <button type="button" onClick={downloadBoard} className="wb-btn"><Download size={15} /> Save</button>
+              <button type="button" onClick={() => fileInputRef.current && fileInputRef.current.click()} className="wb-btn"><ImagePlus size={15} /> Add Image</button>
+              <button
+                type="button"
+                onClick={deleteSelectedImage}
+                disabled={!selectedImageId}
+                className={`wb-btn ${selectedImageId ? 'wb-btn-danger' : ''}`}
+              >
+                <Trash2 size={15} /> Delete Selected Image
+              </button>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileInputChange}
+              style={{ display: 'none' }}
+            />
           </div>
 
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-secondary)', fontWeight: '600' }}>
-            {tool === 'eraser' ? 'Eraser Size' : 'Pen Size'}
-            <input
-              type="range"
-              min={tool === 'eraser' ? '8' : '1'}
-              max={tool === 'eraser' ? '80' : '24'}
-              value={tool === 'eraser' ? eraserSize : penSize}
-              onChange={(event) => {
-                const nextSize = Number(event.target.value);
-                if (tool === 'eraser') {
-                  setEraserSize(nextSize);
-                } else {
-                  setPenSize(nextSize);
-                }
-              }}
-              style={{ cursor: 'pointer' }}
-            />
-          </label>
+          <div ref={viewportRef} className="wb-viewport">
+            <div style={{ width: `${boardSize.width}px`, height: `${boardSize.height}px`, position: 'relative' }}>
+              <canvas
+                ref={canvasRef}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  display: 'block',
+                  background: '#ffffff',
+                  touchAction: 'none',
+                  cursor: getCanvasCursor()
+                }}
+                onMouseDown={startInteraction}
+                onMouseMove={moveInteraction}
+                onMouseUp={stopInteraction}
+                onMouseLeave={stopInteraction}
+                onTouchStart={startInteraction}
+                onTouchMove={moveInteraction}
+                onTouchEnd={stopInteraction}
+              />
 
-          <button
-            onClick={undo}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-              border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--text-secondary)',
-              borderRadius: '10px', padding: '0.55rem 0.8rem', cursor: 'pointer', fontWeight: '600'
-            }}
-          >
-            <RotateCcw size={16} /> Undo
-          </button>
-
-          <button
-            onClick={clearBoard}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-              border: '1px solid rgba(239, 68, 68, 0.5)', background: 'rgba(239, 68, 68, 0.12)', color: '#fca5a5',
-              borderRadius: '10px', padding: '0.55rem 0.8rem', cursor: 'pointer', fontWeight: '600'
-            }}
-          >
-            <Trash2 size={16} /> Clear
-          </button>
-
-          <button
-            onClick={downloadBoard}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-              border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--text-secondary)',
-              borderRadius: '10px', padding: '0.55rem 0.8rem', cursor: 'pointer', fontWeight: '600'
-            }}
-          >
-            <Download size={16} /> Save
-          </button>
-
-          <button
-            onClick={() => fileInputRef.current && fileInputRef.current.click()}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-              border: '1px solid var(--glass-border)', background: 'transparent', color: 'var(--text-secondary)',
-              borderRadius: '10px', padding: '0.55rem 0.8rem', cursor: 'pointer', fontWeight: '600'
-            }}
-          >
-            <ImagePlus size={16} /> Add Image
-          </button>
-
-          <button
-            onClick={deleteSelectedImage}
-            disabled={!selectedImageId}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
-              border: selectedImageId ? '1px solid rgba(239, 68, 68, 0.5)' : '1px solid var(--glass-border)',
-              background: selectedImageId ? 'rgba(239, 68, 68, 0.12)' : 'transparent',
-              color: selectedImageId ? '#fca5a5' : 'var(--text-secondary)',
-              opacity: selectedImageId ? 1 : 0.6,
-              borderRadius: '10px', padding: '0.55rem 0.8rem', cursor: selectedImageId ? 'pointer' : 'not-allowed', fontWeight: '600'
-            }}
-          >
-            <Trash2 size={16} /> Delete Selected Image
-          </button>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFileInputChange}
-            style={{ display: 'none' }}
-          />
-        </div>
-
-        <div
-          ref={viewportRef}
-          style={{
-            width: '100%',
-            height: 'clamp(520px, 70vh, 820px)',
-            minHeight: '480px',
-            overflow: 'auto',
-            borderRadius: '12px',
-            border: '1px solid var(--glass-border)',
-            background: '#e2e8f0'
-          }}
-        >
-          <div style={{ width: `${boardSize.width}px`, height: `${boardSize.height}px`, position: 'relative' }}>
-            <canvas
-              ref={canvasRef}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'block',
-                background: '#ffffff',
-                touchAction: 'none',
-                cursor: getCanvasCursor()
-              }}
-              onMouseDown={startInteraction}
-              onMouseMove={moveInteraction}
-              onMouseUp={stopInteraction}
-              onMouseLeave={stopInteraction}
-              onTouchStart={startInteraction}
-              onTouchMove={moveInteraction}
-              onTouchEnd={stopInteraction}
-            />
-
-            {imageItems.map((item) => {
-              const selected = selectedImageId === item.id;
-              return (
-                <div
-                  key={item.id}
-                  style={{
-                    position: 'absolute',
-                    left: `${item.x}px`,
-                    top: `${item.y}px`,
-                    width: `${item.width}px`,
-                    height: `${item.height}px`,
-                    border: selected ? '2px solid var(--accent-blue)' : '1px dashed rgba(148, 163, 184, 0.7)',
-                    boxSizing: 'border-box',
-                    cursor: 'move',
-                    userSelect: 'none'
-                  }}
-                  onMouseDown={(event) => startImageMove(event, item.id)}
-                  onTouchStart={(event) => startImageMove(event, item.id)}
-                >
-                  <img
-                    src={item.src}
-                    alt="whiteboard item"
-                    draggable={false}
-                    style={{ width: '100%', height: '100%', objectFit: 'fill', pointerEvents: 'none' }}
-                  />
-
-                  {selected && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        right: '-7px',
-                        bottom: '-7px',
-                        width: '14px',
-                        height: '14px',
-                        borderRadius: '3px',
-                        background: 'var(--accent-blue)',
-                        border: '1px solid #ffffff',
-                        cursor: 'nwse-resize'
-                      }}
-                      onMouseDown={(event) => startImageResize(event, item.id)}
-                      onTouchStart={(event) => startImageResize(event, item.id)}
-                    />
-                  )}
-                </div>
-              );
-            })}
+              {imageItems.map((item) => {
+                const selected = selectedImageId === item.id;
+                return (
+                  <div
+                    key={item.id}
+                    style={{
+                      position: 'absolute',
+                      left: `${item.x}px`,
+                      top: `${item.y}px`,
+                      width: `${item.width}px`,
+                      height: `${item.height}px`,
+                      border: selected ? '2px solid var(--accent-primary)' : '1px dashed rgba(148, 163, 184, 0.7)',
+                      boxSizing: 'border-box',
+                      cursor: 'move',
+                      userSelect: 'none'
+                    }}
+                    onMouseDown={(event) => startImageMove(event, item.id)}
+                    onTouchStart={(event) => startImageMove(event, item.id)}
+                  >
+                    <img src={item.src} alt="whiteboard item" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'fill', pointerEvents: 'none' }} />
+                    {selected && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          right: '-7px',
+                          bottom: '-7px',
+                          width: '14px',
+                          height: '14px',
+                          borderRadius: '4px',
+                          background: 'var(--accent-primary)',
+                          border: '2px solid #ffffff',
+                          cursor: 'nwse-resize'
+                        }}
+                        onMouseDown={(event) => startImageResize(event, item.id)}
+                        onTouchStart={(event) => startImageResize(event, item.id)}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+
+      <style>{`
+        .wb-page { padding-top: 2.5rem; padding-bottom: 4.5rem; }
+        .wb-guidelines {
+          max-width: 1260px;
+          margin: 0 auto 1.1rem;
+          padding: 1.1rem 1.35rem;
+          border-radius: 18px;
+        }
+        .wb-guidelines h3 {
+          font-family: var(--font-mono);
+          font-size: 0.78rem;
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
+          color: var(--accent-primary);
+          margin-bottom: 0.55rem;
+        }
+        .wb-guidelines ul {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+          gap: 0.45rem 1.25rem;
+          color: var(--text-secondary);
+          font-size: 0.9rem;
+        }
+        .wb-guidelines li { position: relative; padding-left: 1rem; }
+        .wb-guidelines li::before {
+          content: '·';
+          color: var(--accent-primary);
+          position: absolute;
+          left: 0;
+          font-weight: 800;
+        }
+        .wb-deck {
+          max-width: 1260px;
+          margin: 0 auto;
+          padding: 1rem;
+          border-radius: 24px;
+        }
+        .wb-toolbar {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.75rem;
+          padding: 0.75rem;
+          margin-bottom: 0.9rem;
+          border-radius: 16px;
+          background: var(--surface-subtle);
+          border: 1px solid var(--glass-border);
+        }
+        .wb-tool-group {
+          display: inline-flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.4rem;
+        }
+        .wb-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          padding: 0.5rem 0.85rem;
+          border-radius: 999px;
+          border: 1px solid var(--glass-border-strong);
+          background: var(--surface-card);
+          color: var(--text-secondary);
+          font-family: var(--font-body);
+          font-size: 0.86rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.18s ease;
+        }
+        .wb-btn:hover:not(:disabled) { color: var(--text-primary); border-color: rgba(var(--accent-rgb), 0.5); }
+        .wb-btn.is-active {
+          background: rgba(var(--accent-rgb), 0.18);
+          border-color: var(--accent-primary);
+          color: var(--accent-primary);
+        }
+        .wb-btn-danger {
+          border-color: rgba(251, 113, 133, 0.45);
+          background: rgba(251, 113, 133, 0.12);
+          color: #fb7185;
+        }
+        .wb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .wb-swatch {
+          width: 24px;
+          height: 24px;
+          border-radius: 50%;
+          border: 2px solid rgba(148, 163, 184, 0.45);
+          cursor: pointer;
+          padding: 0;
+          transition: transform 0.18s ease;
+        }
+        .wb-swatch.is-active {
+          border-color: var(--accent-primary);
+          transform: scale(1.2);
+          box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.35);
+        }
+        .wb-slider-wrap {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.55rem;
+          color: var(--text-secondary);
+          font-family: var(--font-mono);
+          font-size: 0.78rem;
+          font-weight: 600;
+        }
+        .wb-slider-wrap input { cursor: pointer; accent-color: var(--accent-primary); }
+        .wb-viewport {
+          width: 100%;
+          height: clamp(500px, 68vh, 800px);
+          min-height: 460px;
+          overflow: auto;
+          border-radius: 16px;
+          border: 1px solid var(--glass-border-strong);
+          background: #e2e8f0;
+        }
+      `}</style>
+    </PageShell>
   );
 };
 
